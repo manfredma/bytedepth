@@ -7,12 +7,12 @@
 | 入口                                                                       | 实现与边界                                                                         |
 | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `bash scripts/run-local-quality.sh` / `python3 -m tools.bytedepth quality` | `tools/bytedepth/quality.py` 编排本地检查，不运行部署、Host runner 或跨进程 IT/E2E |
-| `bash scripts/format-code.sh`、`bash scripts/format-check.sh`              | 固定兼容入口；`formatting.py` 共用范围、忽略规则与固定 formatter                   |
+| `bash scripts/format-code.sh`、`bash scripts/format-check.sh`              | 固定兼容入口；`tools.project_format.formatting` 共用范围、忽略规则与固定 formatter |
 | `python3 -m tools.bytedepth coverage`                                      | 使用既有 Java 25、仓库 Maven Wrapper 与 changed-coverage 门禁                      |
 | `python3 -m tools.bytedepth release check/prepare/order/change/source`     | `release.py` 统一 Changelog 模型、版本准备和候选绑定，不发布或创建 Tag             |
 | `python3 -m tools.bytedepth test`                                          | 自动发现 `tests/engineering/test_*.py`；未发现用例或任何失败均返回非零             |
 
-`process.py` 维护子进程、输出脱敏、告警规则、原子写入和互斥锁；`evidence.py` 维护批注实际执行/覆盖率报告、runId、seal 与 mutation 检查。Java 25 解析由 `quality.java_home` 提供，不再单独维护 Shell 版本。
+`tools.project_format.process` 维护子进程、输出脱敏、原子写入和互斥锁，`tools.bytedepth.process` 提供项目告警策略；`evidence.py` 维护批注实际执行/覆盖率报告、runId、seal 与 mutation 检查。Java 25 解析由模板共享实现提供，`quality.java_home` 适配项目告警策略，不再单独维护 Shell 版本。
 
 资源生成使用 `python3 -m tools.bytedepth assets <prism|hypothesis|mobile> <build|check>`；Prism 清单在 `config/prism-languages.json`。Node 命令统一经 `tools/node.mjs` 按需分派，库不再解析命令行或在导入时生成资源。Node 库依赖保留在 `tools/assets.mjs` 和 `apps/mobile/tools/`。移动质量入口调用 `mobile quality`；原生命令使用 `mobile run -- <command...>` 共用包内输入锁。
 

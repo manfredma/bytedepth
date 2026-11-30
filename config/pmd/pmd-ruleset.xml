@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
-<ruleset name="bytedepth-pmd"
+<ruleset name="engineering-pmd"
          xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 http://pmd.sourceforge.net/ruleset/2.0.0.xsd">
-    <description>PMD 7-compatible equivalents of the project's former basic, empty, imports, unnecessary and unusedcode rulesets.</description>
+    <description>PMD rules for Java correctness and maintainability.</description>
 
     <rule ref="category/java/errorprone.xml/AvoidBranchingStatementAsLastInLoop"/>
     <rule ref="category/java/errorprone.xml/AvoidDecimalLiteralsInBigDecimalConstructor"/>

@@ -2,6 +2,7 @@
 
 import importlib
 from pathlib import Path
+from unittest.mock import patch
 import shutil
 import subprocess
 import tempfile
@@ -18,6 +19,21 @@ class FormattingTests(unittest.TestCase):
 
     def api(self):
         return importlib.import_module("tools.bytedepth.formatting")
+
+    def test_shared_formatter_retains_existing_api_and_error_type(self):
+        self.assertIsNotNone(importlib.util.find_spec("tools.project_format"))
+        shared = importlib.import_module("tools.project_format.formatting")
+        current = self.api()
+        process = importlib.import_module("tools.bytedepth.process")
+        self.assertIs(shared.ToolError, process.ToolError)
+
+    def test_formatter_keeps_project_warning_policy(self):
+        source = self.root / "Example.java"
+        source.write_text("class Example {}")
+        with patch("tools.project_format.formatting.run") as generic_run, patch("tools.bytedepth.process.run") as project_run, patch("tools.project_format.quality.java_home", return_value="/java"), patch("tools.bytedepth.quality.java_home", return_value="/java"):
+            self.api().format_files(self.root, "paths", [source], check=True)
+        project_run.assert_called_once()
+        generic_run.assert_not_called()
 
     def test_real_fixtures_are_idempotent_and_preserve_mode(self):
         api = self.api()
@@ -56,6 +72,9 @@ class FormattingTests(unittest.TestCase):
         for scope, paths in [("all", ()), ("paths", (self.root,))]:
             self.assertEqual(api.collect(self.root, scope, paths), sorted(self.root / p for p in sources))
         self.assertEqual(api.collect(self.root, "paths", [self.root / p for p in generated]), [])
+
+    def test_copier_answers_are_excluded_from_formatting(self):
+        self.assertTrue(self.api().ignored(ROOT, ROOT / ".copier-answers.yml"))
 
     def test_byte_exact_goldens_and_server_templates_are_ignored(self):
         api = self.api()

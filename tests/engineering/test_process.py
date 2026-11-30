@@ -19,6 +19,18 @@ class ProcessTests(unittest.TestCase):
     def api(self):
         return importlib.import_module("tools.bytedepth.process")
 
+    def test_process_filesystem_implementation_is_shared(self):
+        shared = importlib.import_module("tools.project_format.process")
+        current = self.api()
+        self.assertIs(current.atomic_write, shared.atomic_write)
+        self.assertIs(current.stop_child, shared.stop_child)
+        self.assertIs(current.digest, shared.digest)
+
+    def test_run_preserves_approved_warning_policy(self):
+        api = self.api()
+        approved = "[WARNING] issue for org.javassist:javassist:jar:3.21.0-GA during collection"
+        api.run([sys.executable, "-c", "import sys; print(sys.argv[1])", approved], self.root, warnings=True)
+
     def test_cli_help_and_bad_command(self):
         result = subprocess.run([sys.executable, "-m", "tools.bytedepth", "--help"], capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)

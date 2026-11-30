@@ -19,7 +19,7 @@ Markdown 的 Mermaid、Obsidian 特殊语法必须先通过 fixture 验证；锁
 
 ## 命令
 
-格式化由 `tools.bytedepth.formatting` 实现，两个 Shell 路径仅作为兼容入口。忽略规则统一读取 `.prettierignore`，全量扫描与显式路径使用同一规则；不跟随符号链接。工程回归使用 `python3 -m unittest discover -s tests/engineering -p test_formatting.py`，覆盖坏输入、只读检查和幂等。
+格式化实现由模板管理的 `tools.project_format.formatting` 维护，`tools.bytedepth.formatting` 保留项目告警策略适配；两个 Shell 路径仅作为兼容入口。忽略规则统一读取 `.prettierignore`，全量扫描与显式路径使用同一规则；不跟随符号链接。Copier 答案文件由 Copier 生成并维护，排除格式化，避免改写更新基线。工程回归使用 `python3 -m unittest discover -s tests/engineering -p test_formatting.py`，覆盖坏输入、只读检查和幂等。
 
 统一入口不依赖 Git，按路径工作：
 
@@ -32,7 +32,7 @@ bash scripts/format-check.sh --all
 
 `--changed` 是可选的 Git 读取适配器；格式化脚本永远不会执行 `git add`、`git commit` 或其他 Git 写操作。无参数调用直接失败并显示帮助。
 
-Prettier 依赖项目本地 `node_modules`，先执行：
+Prettier 依赖项目本地 `node_modules`。依赖安装完成后再运行格式化和测试，不得与使用 `node_modules` 的检查并行；本地质量入口的执行顺序由 `test_quality.py` 校验。先执行：
 
 ```bash
 npm ci --ignore-scripts --no-audit --no-fund

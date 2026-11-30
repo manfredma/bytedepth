@@ -44,3 +44,4 @@
 | [ADR-0025](0025-react-native-mobile-reader.md)                 | React Native 独立阅读客户端与移动接口边界         | Accepted   | 2026-10-22 |
 | [ADR-0026](0026-standard-library-project-tools.md)             | 使用 Python 标准库收敛项目工程工具                | Accepted   | 2026-10-25 |
 | [ADR-0027](0027-bounded-oidc-session-recovery.md)              | 后台静默认证与十分钟网页会话                      | Accepted   | 2026-11-05 |
+| [ADR-0028](0028-versioned-project-template.md)                 | 使用版本化模板同步工程骨架                        | Accepted   | 2026-11-30 |

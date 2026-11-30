@@ -1,0 +1,5 @@
+_commit: v1.0.2
+_src_path: git@github.com:manfredma/spring-project-template.git
+group_id: manfred.bytedepth
+package_name: manfred.bytedepth
+project_name: bytedepth

@@ -2,8 +2,8 @@
 
 import os
 from pathlib import Path
-import re
 import shutil
+import sys
 from types import SimpleNamespace
 
 from . import ROOT
@@ -11,14 +11,8 @@ from .process import ToolError, capture, run
 
 
 def java_home():
-    candidates = [os.environ.get("JAVA_HOME_25_X64"), os.environ.get("JAVA_HOME")]
-    if Path("/usr/libexec/java_home").is_file():
-        candidates.append(capture(["/usr/libexec/java_home", "-v", "25"], ROOT).strip())
-    for candidate in filter(None, candidates):
-        executable = Path(candidate) / "bin/java"
-        if executable.is_file() and re.search(r"(?:openjdk|java) 25(?:[.\s]|$)", capture([str(executable), "--version"], ROOT)):
-            return str(candidate)
-    raise ToolError("Java 25 is required; set JAVA_HOME_25_X64 or JAVA_HOME")
+    from tools.project_format import quality as shared
+    return shared.java_home(capture_command=capture)
 
 
 def engineering_tests(root):
@@ -27,29 +21,17 @@ def engineering_tests(root):
 
 
 def coverage(root=ROOT):
+    from tools.project_format import quality as shared
     root = Path(root)
     base = os.environ.get("COVERAGE_BASE_REF") or capture(["git", "describe", "--tags", "--abbrev=0"], root).strip()
-    capture(["git", "rev-parse", "--verify", f"{base}^{{commit}}"], root)
-    includes = os.environ.get("COVERAGE_INCLUDES")
-    if includes:
-        modules = sorted(path.parts[-4] for path in root.glob("bytedepth-*/src/main/java"))
-    else:
-        paths = []
-        for args in (["diff", "--name-only", f"{base}...HEAD", "--"], ["diff", "--name-only", "--"], ["diff", "--cached", "--name-only", "--"]):
-            paths.extend(capture(["git", *args], root).splitlines())
-        changed = sorted({path for path in paths if re.fullmatch(r"bytedepth-[^/]+/src/main/java/.*\.java", path)})
-        if not changed:
-            print(f"No changed production Java classes since {base}; no changed coverage to verify.")
-            return
-        modules = sorted({path.split("/")[0] for path in changed})
-        includes = ",".join(path.split("/src/main/java/")[1][:-5] + "*" for path in changed)
-    environment = dict(os.environ, JAVA_HOME=java_home())
-    wrapper = str(root / "mvnw")
-    print(f"Coverage base: {base}\nCoverage includes: {includes}")
-    run([wrapper, "clean", "install", "-DskipTests", "-Dsort.skip=true"], root, env=environment, warnings=True)
-    run([wrapper, "verify", "-Pchanged-coverage", f"-Dcoverage.includes={includes}", "-Dcoverage.check.skip=true", "-Dsort.skip=true"], root, env=environment, warnings=True)
-    for module in modules:
-        run([wrapper, "-pl", module, "-Pchanged-coverage", f"-Dcoverage.includes={includes}", "-Dcoverage.check.skip=false", "-Dsort.skip=true", "jacoco:check@check-changed-classes"], root, env=environment, warnings=True)
+    return shared.coverage(
+        root,
+        base_ref=base,
+        capture_command=capture,
+        run_command=run,
+        java_home_provider=java_home,
+        extra_maven_args=("-Dsort.skip=true",),
+    )
 
 
 def quality(root=ROOT):
@@ -59,6 +41,7 @@ def quality(root=ROOT):
     run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"], root, warnings=True)
     formatting.format_files(root, "all", check=True)
     engineering_tests(root)
+    run([sys.executable, "-m", "tools.project_format", "test"], root, warnings=True)
     for name in ("target/annotation-unit-evidence", "coverage"):
         shutil.rmtree(root / name, ignore_errors=False) if (root / name).exists() else None
     context = root / ".superpowers/quality/annotation-unit/run.json"

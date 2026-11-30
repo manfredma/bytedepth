@@ -22,3 +22,5 @@ yarn.lock
 # Byte-exact annotation input/output goldens: whitespace is part of the protocol.
 scripts/test-fixtures/annotation/*-markdown.md
 scripts/test-fixtures/annotation/*-page.html
+
+.copier-answers.yml

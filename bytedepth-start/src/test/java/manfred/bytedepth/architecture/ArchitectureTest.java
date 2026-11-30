@@ -10,10 +10,10 @@ import org.junit.jupiter.api.Test;
 
 class ArchitectureTest {
 
-    private static final String DOMAIN = "..domain..";
-    private static final String APP = "..app..";
-    private static final String INFRASTRUCTURE = "..infrastructure..";
-    private static final String ADAPTER = "..adapter..";
+    private static final String DOMAIN = "manfred.bytedepth.domain..";
+    private static final String APP = "manfred.bytedepth.app..";
+    private static final String INFRASTRUCTURE = "manfred.bytedepth.infrastructure..";
+    private static final String ADAPTER = "manfred.bytedepth.adapter..";
 
     private final JavaClasses classes = new ClassFileImporter()
             .withImportOption(new ImportOption.DoNotIncludeTests())
